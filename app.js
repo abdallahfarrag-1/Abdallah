@@ -2,7 +2,7 @@
 const BASE = 'https://speed.cloudflare.com';
 const $ = (id) => document.getElementById(id);
 const el = { status: $('status'), value: $('value'), upload: $('upload'), uploadLabel: $('uploadLabel'),
-             up: $('up'), upUnit: $('upUnit'), unit: $('unit'), retry: $('retry'), lang: $('lang') };
+             up: $('up'), upUnit: $('upUnit'), unit: $('unit'), retry: $('retry'), langBox: $('langBox'), langBtn: $('langBtn'), langName: $('langName'), langList: $('langList') };
 
 const setLoading = (n, on) => n.classList.toggle('loading', on);
 // أقل من 1 ميجابت يتعرض بالكيلوبت
@@ -11,7 +11,7 @@ function setSpeed(numEl, unitEl, mbps) {
   numEl.textContent = kbps ? Math.round(mbps * 1000) : show(mbps);
   unitEl.textContent = kbps ? 'Kbps' : 'Mbps';
 }
-const show = (n) => (n >= 100 ? Math.round(n) : n >= 10 ? n.toFixed(1) : n.toFixed(2));
+const show = (n) => n.toFixed(1);
 
 /* ---------- اللغات ---------- */
 let state = 'measuring'; // measuring | result | error
@@ -37,24 +37,60 @@ function render() {
   el.status.textContent = { measuring, result, error }[state];
   el.uploadLabel.textContent = upload;
   el.retry.textContent = retry;
-  el.lang.value = code;
+  el.langName.textContent = lang[1];
+  el.langList.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.code === code));
 }
 
-LANGS.forEach(([code, name]) => el.lang.add(new Option(name, code)));
-el.lang.addEventListener('change', () => {
-  lang = LANGS.find((l) => l[0] === el.lang.value);
-  try { localStorage.setItem('lang', lang[0]); } catch (e) {}
-  render();
+LANGS.forEach(([code, name]) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('role', 'option');
+  b.dataset.code = code;
+  b.textContent = name;
+  li.append(b);
+  el.langList.append(li);
 });
 
+function setMenu(open) {
+  el.langList.classList.toggle('hidden', !open);
+  el.langBox.classList.toggle('open', open);
+  el.langBtn.setAttribute('aria-expanded', open);
+  if (open) el.langList.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+}
+el.langBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(el.langList.classList.contains('hidden')); });
+el.langList.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  lang = LANGS.find((l) => l[0] === b.dataset.code);
+  try { localStorage.setItem('lang', lang[0]); } catch (err) {}
+  render();
+  setMenu(false);
+  el.langBtn.focus();
+});
+document.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
 /* ---------- القياس ---------- */
-// يحسب السرعة بعد فترة "إحماء" لتجاهل بداية الاتصال البطيئة
-function makeMeter(warmMs) {
+// live(): متوسط آخر ثانيتين + تنعيم، فالرقم بيتحرك بهدوء بدل ما يقفز.
+// mbps(): المتوسط بعد فترة "إحماء"، وهو الرقم النهائي.
+function makeMeter(warmMs, windowMs = 2000) {
   const start = performance.now();
-  let bytes = 0, warmAt = null, warmBytes = 0;
+  let bytes = 0, warmAt = null, warmBytes = 0, smooth = null;
+  const samples = [[start, 0]];
   return {
     add(n) { bytes += n; },
     elapsed() { return performance.now() - start; },
+    live() {
+      const now = performance.now();
+      if (warmAt === null && now - start >= warmMs) { warmAt = now; warmBytes = bytes; }
+      samples.push([now, bytes]);
+      while (samples.length > 2 && now - samples[1][0] >= windowMs) samples.shift();
+      const [t0, b0] = samples[0];
+      const raw = now > t0 ? ((bytes - b0) * 8) / ((now - t0) / 1000) / 1e6 : 0;
+      smooth = smooth === null ? raw : smooth + (raw - smooth) * 0.25;
+      return smooth;
+    },
     mbps() {
       const now = performance.now();
       if (warmAt === null && now - start >= warmMs) { warmAt = now; warmBytes = bytes; }
@@ -85,7 +121,7 @@ async function measureDownload(onTick, duration = 10000, streams = 4) {
   };
   const jobs = Array.from({ length: streams }, worker);
   const timer = setInterval(() => {
-    onTick(meter.mbps());
+    onTick(meter.live());
     if (meter.elapsed() >= duration) ctrl.abort();
   }, 250);
   await Promise.allSettled(jobs);
@@ -120,7 +156,7 @@ async function measureUpload(onTick, duration = 8000, streams = 3) {
   };
   const jobs = Array.from({ length: streams }, worker);
   const timer = setInterval(() => {
-    onTick(meter.mbps());
+    onTick(meter.live());
     if (meter.elapsed() >= duration) { stop = true; active.forEach((x) => x.abort()); }
   }, 250);
   await Promise.allSettled(jobs);
