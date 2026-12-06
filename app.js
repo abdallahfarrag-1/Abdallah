@@ -2,7 +2,7 @@
 const BASE = 'https://speed.cloudflare.com';
 const $ = (id) => document.getElementById(id);
 const el = { status: $('status'), value: $('value'), upload: $('upload'), uploadLabel: $('uploadLabel'),
-             up: $('up'), upUnit: $('upUnit'), unit: $('unit'), retry: $('retry'), langBox: $('langBox'), langBtn: $('langBtn'), langName: $('langName'), langList: $('langList') };
+             dl: $('dl'), dlText: $('dlText'), up: $('up'), upUnit: $('upUnit'), unit: $('unit'), retry: $('retry'), langBox: $('langBox'), langBtn: $('langBtn'), langName: $('langName'), langList: $('langList') };
 
 const setLoading = (n, on) => n.classList.toggle('loading', on);
 // أقل من 1 ميجابت يتعرض بالكيلوبت
@@ -31,10 +31,12 @@ function detectLang() {
 }
 
 function render() {
-  const [code, , measuring, result, upload, retry, error] = lang;
+  const [code, , download, result, upload, retry, error] = lang;
   document.documentElement.lang = code;
   document.documentElement.dir = RTL_LANGS.includes(code) ? 'rtl' : 'ltr';
-  el.status.textContent = { measuring, result, error }[state];
+  el.status.textContent = { measuring: result, result, error }[state];
+  el.dlText.textContent = `(${download})`;
+  el.dl.classList.toggle('hidden', state === 'error');
   el.uploadLabel.textContent = upload;
   el.retry.textContent = retry;
   el.langName.textContent = lang[1];
@@ -182,12 +184,14 @@ async function run() {
   el.up.textContent = '';
   setLoading(el.up, false);
   state = 'measuring';
+  setLoading(el.dl, true);
   render();
 
   try {
     const down = await measureDownload((v) => setSpeed(el.value, el.unit, v));
     setSpeed(el.value, el.unit, down);
     downloaded = true;
+    setLoading(el.dl, false);
     state = 'result';
     document.body.className = 'done';
     render();
@@ -207,6 +211,7 @@ async function run() {
       render();
     }
   } finally {
+    setLoading(el.dl, false);
     setLoading(el.up, false);
     running = false;
     el.retry.classList.remove('hidden'); // الزر بيظهر بس بعد ما الاختبار كله يخلص
