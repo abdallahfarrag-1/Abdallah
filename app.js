@@ -2,7 +2,7 @@
 const BASE = 'https://speed.cloudflare.com';
 const $ = (id) => document.getElementById(id);
 const el = { status: $('status'), value: $('value'), more: $('more'), up: $('up'),
-             ping: $('ping'), toggle: $('toggle'), retry: $('retry') };
+             toggle: $('toggle'), retry: $('retry') };
 
 const setLoading = (n, on) => n.classList.toggle('loading', on);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -24,18 +24,6 @@ function makeMeter(warmMs) {
     },
     total() { return bytes; },
   };
-}
-
-async function measureLatency() {
-  const times = [];
-  for (let i = 0; i < 7; i++) {
-    const t = performance.now();
-    await fetch(`${BASE}/__down?bytes=0&r=${Math.random()}`, { cache: 'no-store' });
-    times.push(performance.now() - t);
-  }
-  times.shift();
-  times.sort((a, b) => a - b);
-  return times[Math.floor(times.length / 2)];
 }
 
 async function measureDownload(onTick, duration = 10000, streams = 4) {
@@ -108,9 +96,7 @@ async function run() {
   el.more.classList.add('hidden');
   el.toggle.textContent = 'عرض المزيد';
   el.up.textContent = '';
-  el.ping.textContent = '';
   setLoading(el.up, true);
-  setLoading(el.ping, true);
   el.value.textContent = '0';
   el.status.textContent = 'جاري قياس سرعة التحميل…';
 
@@ -122,18 +108,14 @@ async function run() {
     el.toggle.classList.remove('hidden');
     el.retry.classList.remove('hidden');
 
-    // باقي القياسات في الخلفية (تظهر عند الضغط على "عرض المزيد")
-    el.ping.textContent = Math.round(await measureLatency());
-    setLoading(el.ping, false);
+    // قياس الرفع في الخلفية (تظهر عند الضغط على "عرض المزيد")
     el.up.textContent = show(await measureUpload((v) => (el.up.textContent = show(v))));
     setLoading(el.up, false);
   } catch (err) {
     console.error(err);
     document.body.className = 'done';
     el.value.textContent = '—';
-    [el.up, el.ping].forEach((n) => {
-      if (n.classList.contains('loading')) { setLoading(n, false); n.textContent = '—'; }
-    });
+    if (el.up.classList.contains('loading')) { setLoading(el.up, false); el.up.textContent = '—'; }
     el.status.textContent = 'تعذر إجراء الاختبار. تأكد من اتصالك وأعد المحاولة.';
     el.retry.classList.remove('hidden');
   }
