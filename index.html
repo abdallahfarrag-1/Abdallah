@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>اختبار سرعة الإنترنت</title>
+<title>Speed Test</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<select id="lang" class="lang" aria-label="Language"></select>
+
 <main>
-  <p id="status" class="status">جاري قياس سرعة التحميل…</p>
+  <p id="status" class="status"></p>
 
   <div class="speed" dir="ltr">
     <span id="value">0</span>
-    <span class="unit">Mbps</span>
+    <span id="unit" class="unit">Mbps</span>
   </div>
 
-  <div id="more" class="more hidden">
-    <div class="metric"><span class="label">سرعة الرفع</span><span class="num" dir="ltr"><b id="up"></b> Mbps</span></div>
+  <div id="upload" class="upload hidden">
+    <span id="uploadLabel" class="label"></span>
+    <span class="num" dir="ltr"><b id="up"></b> <span id="upUnit">Mbps</span></span>
   </div>
 
   <div class="actions">
-    <button id="toggle" class="ghost hidden" type="button">عرض المزيد</button>
-    <button id="retry" class="primary hidden" type="button">إعادة الاختبار</button>
+    <button id="retry" class="primary hidden" type="button"></button>
   </div>
 </main>
+
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
