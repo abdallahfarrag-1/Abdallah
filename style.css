@@ -38,3 +38,12 @@ button{
 button.primary{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
 button:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
 .hidden{ display:none !important; }
+
+/* علامة التحميل بدل الرقم لحد ما القياس يخلص */
+b.loading::after{
+  content:""; display:inline-block; width:18px; height:18px; vertical-align:-3px; margin-inline-start:8px;
+  border:2.5px solid var(--line); border-top-color:var(--accent); border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ b.loading::after{ animation-duration:2s; } }
