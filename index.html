@@ -7,7 +7,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<select id="lang" class="lang" aria-label="Language"></select>
+<div id="langBox" class="langbox">
+  <button id="langBtn" class="langbtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+    <span id="langName"></span>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <ul id="langList" class="langlist hidden" role="listbox"></ul>
+</div>
 
 <main>
   <p id="status" class="status"></p>
