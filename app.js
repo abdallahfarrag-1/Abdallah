@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const el = { status: $('status'), value: $('value'), more: $('more'), up: $('up'),
              ping: $('ping'), toggle: $('toggle'), retry: $('retry') };
 
+const setLoading = (n, on) => n.classList.toggle('loading', on);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const show = (n) => (n >= 100 ? Math.round(n) : n >= 10 ? n.toFixed(1) : n.toFixed(2));
 
@@ -106,8 +107,10 @@ async function run() {
   el.toggle.classList.add('hidden');
   el.more.classList.add('hidden');
   el.toggle.textContent = 'عرض المزيد';
-  el.up.textContent = '—';
-  el.ping.textContent = '—';
+  el.up.textContent = '';
+  el.ping.textContent = '';
+  setLoading(el.up, true);
+  setLoading(el.ping, true);
   el.value.textContent = '0';
   el.status.textContent = 'جاري قياس سرعة التحميل…';
 
@@ -121,11 +124,16 @@ async function run() {
 
     // باقي القياسات في الخلفية (تظهر عند الضغط على "عرض المزيد")
     el.ping.textContent = Math.round(await measureLatency());
-    el.up.textContent = show(await measureUpload(() => {}));
+    setLoading(el.ping, false);
+    el.up.textContent = show(await measureUpload((v) => (el.up.textContent = show(v))));
+    setLoading(el.up, false);
   } catch (err) {
     console.error(err);
     document.body.className = 'done';
     el.value.textContent = '—';
+    [el.up, el.ping].forEach((n) => {
+      if (n.classList.contains('loading')) { setLoading(n, false); n.textContent = '—'; }
+    });
     el.status.textContent = 'تعذر إجراء الاختبار. تأكد من اتصالك وأعد المحاولة.';
     el.retry.classList.remove('hidden');
   }
