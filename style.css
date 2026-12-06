@@ -1,19 +1,27 @@
 :root{
-  --bg:#ffffff; --fg:#111418; --muted:#6b7280; --line:#e5e7eb; --accent:#e50914;
+  --bg:#ffffff; --fg:#111418; --muted:#6b7280; --line:#e5e7eb; --faint:#cfd2d6; --accent:#e50914;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0e1013; --fg:#f3f4f6; --muted:#9ca3af; --line:#262a31; color-scheme: dark; }
+  :root{ --bg:#0e1013; --fg:#f3f4f6; --muted:#9ca3af; --line:#262a31; --faint:#4b5260; color-scheme: dark; }
 }
 *{ box-sizing:border-box; }
 html,body{ height:100%; margin:0; }
 body{
   background:var(--bg); color:var(--fg);
-  font-family:"Segoe UI",Tahoma,system-ui,-apple-system,"Noto Sans Arabic",sans-serif;
+  font-family:"Segoe UI",Tahoma,system-ui,-apple-system,"Noto Sans Arabic","Noto Sans Thai","Noto Sans KR","Noto Sans JP","Noto Sans SC",sans-serif;
   display:grid; place-items:center;
   padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
 }
 main{ width:100%; max-width:520px; text-align:center; }
+
+.lang{
+  position:fixed; top:calc(env(safe-area-inset-top, 0px) + 14px); inset-inline-end:16px;
+  font:inherit; font-size:.95rem; color:var(--fg); background:transparent;
+  border:1px solid var(--line); border-radius:8px; padding:6px 10px; max-width:60vw; cursor:pointer;
+}
+.lang:focus-visible, button:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
+
 .status{ margin:0 0 8px; font-size:1.05rem; color:var(--muted); min-height:1.6em; }
 .speed{ display:flex; align-items:baseline; justify-content:center; gap:12px; }
 #value{
@@ -21,25 +29,18 @@ main{ width:100%; max-width:520px; text-align:center; }
   font-variant-numeric:tabular-nums; letter-spacing:-.04em;
 }
 .unit{ font-size:1.6rem; color:var(--muted); font-weight:500; }
-body.done #value{ color:var(--fg); }
-body.running #value{ color:var(--accent); }
+/* الرقم باهت أثناء القياس، وبيغمق في النتيجة النهائية */
+body.running #value, .upload b.loading{ color:var(--faint); }
 
-.more{ margin:36px auto 0; border-top:1px solid var(--line); }
-.metric{ display:flex; justify-content:space-between; align-items:baseline; padding:16px 4px; border-bottom:1px solid var(--line); }
-.metric .label{ color:var(--muted); }
-.metric .num{ font-size:1.25rem; }
-.metric b{ font-weight:700; font-variant-numeric:tabular-nums; }
-
-.actions{ margin-top:32px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-button{
-  font:inherit; font-size:1rem; padding:12px 26px; border-radius:999px; cursor:pointer;
-  border:1px solid var(--line); background:transparent; color:var(--fg);
+.upload{
+  margin:36px auto 0; max-width:400px; display:flex; justify-content:space-between; align-items:baseline;
+  padding:16px 4px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
 }
-button.primary{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
-button:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
-.hidden{ display:none !important; }
+.upload .label{ color:var(--muted); }
+.upload .num{ font-size:1.25rem; }
+.upload b{ font-weight:700; font-variant-numeric:tabular-nums; }
 
-/* علامة التحميل بدل الرقم لحد ما القياس يخلص */
+/* علامة التحميل جنب الرقم لحد ما القياس يخلص */
 b.loading::after{
   content:""; display:inline-block; width:18px; height:18px; vertical-align:-3px; margin-inline-start:8px;
   border:2.5px solid var(--line); border-top-color:var(--accent); border-radius:50%;
@@ -47,3 +48,11 @@ b.loading::after{
 }
 @keyframes spin{ to{ transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce){ b.loading::after{ animation-duration:2s; } }
+
+.actions{ margin-top:32px; display:flex; justify-content:center; }
+button{
+  font:inherit; font-size:1rem; padding:12px 26px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:transparent; color:var(--fg);
+}
+button.primary{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
+.hidden{ display:none !important; }
