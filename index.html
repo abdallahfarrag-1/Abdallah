@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اختبار سرعة الإنترنت</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p id="status" class="status">جاري قياس سرعة التحميل…</p>
+
+  <div class="speed" dir="ltr">
+    <span id="value">0</span>
+    <span class="unit">Mbps</span>
+  </div>
+
+  <div id="more" class="more hidden">
+    <div class="metric"><span class="label">سرعة الرفع</span><span class="num" dir="ltr"><b id="up">—</b> Mbps</span></div>
+    <div class="metric"><span class="label">زمن الاستجابة</span><span class="num" dir="ltr"><b id="ping">—</b> ms</span></div>
+  </div>
+
+  <div class="actions">
+    <button id="toggle" class="ghost hidden" type="button">عرض المزيد</button>
+    <button id="retry" class="primary hidden" type="button">إعادة الاختبار</button>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
