@@ -47,6 +47,7 @@ button:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
 /* الرقم باهت أثناء القياس، وبيغمق في النتيجة النهائية */
 body.running #value, .upload b.loading{ color:var(--faint); }
 
+.dl{ white-space:nowrap; }
 .upload{
   margin:36px auto 0; max-width:400px; display:flex; justify-content:space-between; align-items:baseline;
   padding:16px 4px; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
@@ -56,13 +57,14 @@ body.running #value, .upload b.loading{ color:var(--faint); }
 .upload b{ font-weight:700; font-variant-numeric:tabular-nums; }
 
 /* علامة التحميل جنب الرقم لحد ما القياس يخلص */
-b.loading::after{
+b.loading::after, .dl.loading::after{
   content:""; display:inline-block; width:18px; height:18px; vertical-align:-3px; margin-inline-start:8px;
   border:2.5px solid var(--line); border-top-color:var(--accent); border-radius:50%;
   animation:spin .8s linear infinite;
 }
 @keyframes spin{ to{ transform:rotate(360deg); } }
-@media (prefers-reduced-motion: reduce){ b.loading::after{ animation-duration:2s; } }
+.dl.loading::after{ width:14px; height:14px; vertical-align:-2px; border-width:2px; }
+@media (prefers-reduced-motion: reduce){ b.loading::after, .dl.loading::after{ animation-duration:2s; } }
 
 .actions{ margin-top:32px; display:flex; justify-content:center; }
 button{
