@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="progress" class="progress" aria-hidden="true"><i id="bar"></i></div>
 <div id="langBox" class="langbox">
   <button id="langBtn" class="langbtn" type="button" aria-haspopup="listbox" aria-expanded="false">
     <span id="langName"></span>
@@ -16,7 +17,7 @@
 </div>
 
 <main>
-  <p class="status"><span id="status"></span> <span id="dl" class="dl"><span id="dlText"></span></span></p>
+  <p class="status"><span id="status"></span> <span id="dl" class="dl"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v7M3 5.8 6 8.8l3-3M2 10.5h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dlText"></span></span></p>
 
   <div class="speed" dir="ltr">
     <span id="value">0</span>
@@ -24,12 +25,12 @@
   </div>
 
   <div id="upload" class="upload hidden">
-    <span id="uploadLabel" class="label"></span>
+    <span class="label"><svg class="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 8.5v-7M3 4.2 6 1.2l3 3M2 10.5h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="uploadLabel"></span></span>
     <span class="num" dir="ltr"><b id="up"></b> <span id="upUnit">Mbps</span></span>
   </div>
 
   <div class="actions">
-    <button id="retry" class="primary hidden" type="button"></button>
+    <button id="retry" class="primary hidden" type="button"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="retryText"></span></button>
   </div>
 </main>
 
