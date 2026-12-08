@@ -2,7 +2,7 @@
 const BASE = 'https://speed.cloudflare.com';
 const $ = (id) => document.getElementById(id);
 const el = { status: $('status'), value: $('value'), upload: $('upload'), uploadLabel: $('uploadLabel'),
-             dl: $('dl'), dlText: $('dlText'), up: $('up'), upUnit: $('upUnit'), unit: $('unit'), retry: $('retry'), langBox: $('langBox'), langBtn: $('langBtn'), langName: $('langName'), langList: $('langList') };
+             dl: $('dl'), dlText: $('dlText'), up: $('up'), upUnit: $('upUnit'), unit: $('unit'), retry: $('retry'), retryText: $('retryText'), progress: $('progress'), bar: $('bar'), langBox: $('langBox'), langBtn: $('langBtn'), langName: $('langName'), langList: $('langList') };
 
 const setLoading = (n, on) => n.classList.toggle('loading', on);
 // أقل من 1 ميجابت يتعرض بالكيلوبت
@@ -10,6 +10,10 @@ function setSpeed(numEl, unitEl, mbps) {
   const kbps = mbps < 1;
   numEl.textContent = kbps ? Math.round(mbps * 1000) : show(mbps);
   unitEl.textContent = kbps ? 'Kbps' : 'Mbps';
+}
+function setProgress(p, instant) {
+  el.bar.style.transition = instant ? 'none' : '';
+  el.bar.style.transform = `scaleX(${p})`;
 }
 const show = (n) => n.toFixed(1);
 
@@ -38,7 +42,7 @@ function render() {
   el.dlText.textContent = `(${download})`;
   el.dl.classList.toggle('hidden', state === 'error');
   el.uploadLabel.textContent = upload;
-  el.retry.textContent = retry;
+  el.retryText.textContent = retry;
   el.langName.textContent = lang[1];
   el.langList.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.code === code));
 }
@@ -123,7 +127,7 @@ async function measureDownload(onTick, duration = 10000, streams = 4) {
   };
   const jobs = Array.from({ length: streams }, worker);
   const timer = setInterval(() => {
-    onTick(meter.live());
+    onTick(meter.live(), Math.min(meter.elapsed() / duration, 1));
     if (meter.elapsed() >= duration) ctrl.abort();
   }, 250);
   await Promise.allSettled(jobs);
@@ -158,7 +162,7 @@ async function measureUpload(onTick, duration = 8000, streams = 3) {
   };
   const jobs = Array.from({ length: streams }, worker);
   const timer = setInterval(() => {
-    onTick(meter.live());
+    onTick(meter.live(), Math.min(meter.elapsed() / duration, 1));
     if (meter.elapsed() >= duration) { stop = true; active.forEach((x) => x.abort()); }
   }, 250);
   await Promise.allSettled(jobs);
@@ -184,14 +188,19 @@ async function run() {
   el.up.textContent = '';
   setLoading(el.up, false);
   state = 'measuring';
+  document.title = 'Speed Test';
+  el.progress.classList.remove('done');
+  setProgress(0, true);
   setLoading(el.dl, true);
   render();
 
   try {
-    const down = await measureDownload((v) => setSpeed(el.value, el.unit, v));
+    const down = await measureDownload((v, p) => { setSpeed(el.value, el.unit, v); setProgress(p * 0.5); });
     setSpeed(el.value, el.unit, down);
     downloaded = true;
     setLoading(el.dl, false);
+    setProgress(0.5);
+    document.title = `${el.value.textContent} ${el.unit.textContent} · Speed Test`;
     state = 'result';
     document.body.className = 'done';
     render();
@@ -199,7 +208,7 @@ async function run() {
     // الرفع يبدأ فوراً بعد ما التحميل يخلص
     el.upload.classList.remove('hidden');
     setLoading(el.up, true);
-    setSpeed(el.up, el.upUnit, await measureUpload((v) => setSpeed(el.up, el.upUnit, v)));
+    setSpeed(el.up, el.upUnit, await measureUpload((v, p) => { setSpeed(el.up, el.upUnit, v); setProgress(0.5 + p * 0.5); }));
   } catch (err) {
     console.error(err);
     document.body.className = 'done';
@@ -211,6 +220,9 @@ async function run() {
       render();
     }
   } finally {
+    setProgress(1);
+    setTimeout(() => el.progress.classList.add('done'), 400);
+    if (downloaded && navigator.vibrate) navigator.vibrate(20);
     setLoading(el.dl, false);
     setLoading(el.up, false);
     running = false;
