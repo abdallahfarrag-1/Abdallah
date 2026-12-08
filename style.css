@@ -73,3 +73,41 @@ button{
 }
 button.primary{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
 .hidden{ display:none !important; }
+
+/* ---- لمسات UI/UX ---- */
+/* وهج خفيف بيظهر وقت القياس بس */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .5s;
+  background:radial-gradient(60% 38% at 50% 46%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%);
+}
+body.running::before{ opacity:1; }
+
+/* شريط تقدم رفيع فوق: النص الأول للتحميل والنص التاني للرفع */
+.progress{
+  position:fixed; z-index:20; left:0; right:0; top:env(safe-area-inset-top, 0px); height:3px;
+  transition:opacity .3s;
+}
+.progress.done{ opacity:0; }
+.progress i{
+  display:block; height:100%; background:var(--accent); transform:scaleX(0); transform-origin:left;
+  transition:transform .25s linear;
+}
+html[dir="rtl"] .progress i{ transform-origin:right; }
+
+/* أيقونات صغيرة */
+.ic{ width:13px; height:13px; vertical-align:-1px; margin-inline-end:6px; flex:none; }
+.upload .label{ display:inline-flex; align-items:center; }
+
+/* الرفع بيطلع بحركة خفيفة */
+.upload{ animation:rise .3s ease-out; }
+@keyframes rise{ from{ opacity:0; transform:translateY(8px); } }
+
+/* زر الإعادة */
+button.primary{ display:inline-flex; align-items:center; gap:2px; }
+button.primary .ic{ width:16px; height:16px; margin-inline-end:8px; }
+button.primary:hover{ opacity:.88; }
+button.primary:active{ transform:scale(.97); }
+@media (prefers-reduced-motion: reduce){
+  .upload{ animation:none; }
+  body::before, .progress, .progress i{ transition:none; }
+}
